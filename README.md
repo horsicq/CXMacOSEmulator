@@ -1,6 +1,6 @@
 # CXMacOSEmulator
 
-Run supported arm64 and arm64e macOS command-line Mach-O programs, including compatible universal binaries.
+Run supported arm64, arm64e and x86-64 macOS command-line Mach-O programs, including compatible universal binaries. Programs built for older systems (`LC_DYLD_INFO`) work too.
 
 ## Run
 

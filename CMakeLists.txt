@@ -11,6 +11,16 @@ unset(_cx_frontend_dir)
 include("${CX_EMULATOR_DIR}/cmake/NativeFrontend.cmake")
 cx_native_frontends(CXMacOSEmulator macos darwin "x86,arm")
 
+if(BUILD_TESTING AND WIN32 AND TARGET CXMacOSEmulator)
+    set(CXMACOS_HOST_FILE_GUESTS "" CACHE STRING "Semicolon-separated Mach-O binaries built from tests/host_files.c")
+    if(CXMACOS_HOST_FILE_GUESTS)
+        find_package(Python3 REQUIRED COMPONENTS Interpreter)
+        add_test(NAME CXMacOSEmulator.HostFiles
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/host_files.py"
+                    "$<TARGET_FILE:CXMacOSEmulator>" ${CXMACOS_HOST_FILE_GUESTS})
+    endif()
+endif()
+
 if(BUILD_TESTING AND CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND TARGET CXMacOSEmulator)
     include(CheckLanguage)
     check_language(CXX)

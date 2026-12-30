@@ -10,3 +10,15 @@ set(CX_EMULATOR_DIR "${_cx_frontend_dir}" CACHE PATH "Directory containing the s
 unset(_cx_frontend_dir)
 include("${CX_EMULATOR_DIR}/cmake/NativeFrontend.cmake")
 cx_native_frontends(CXMacOSEmulator macos darwin "x86,arm")
+
+if(BUILD_TESTING AND CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND TARGET CXMacOSEmulator)
+    foreach(arch IN ITEMS arm64 x86_64)
+        foreach(program IN ITEMS strtoul numbers)
+            add_executable(${program}_${arch} tests/${program}.c)
+            set_target_properties(${program}_${arch} PROPERTIES OSX_ARCHITECTURES "${arch}")
+            target_compile_options(${program}_${arch} PRIVATE -O0 -fno-builtin)
+            add_test(NAME CXMacOSEmulator.${program}.${arch}
+                COMMAND CXMacOSEmulator "$<TARGET_FILE:${program}_${arch}>")
+        endforeach()
+    endforeach()
+endif()
